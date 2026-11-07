@@ -73,7 +73,7 @@ tables, code, and images.
 |---|---|
 | Bottom-right floating button | Opens the most recent file for the current project, or the path picker when there is no history |
 | `Ctrl/Cmd + Shift + M` | Toggles the reader using the same behavior |
-| **Read** button in the right preview-panel toolbar | Opens the last `.md` file selected in that panel; it observes panel DOM without changing panel code |
+| **Read** button in the right preview-panel toolbar | Opens the last `.md` file selected in that panel; it observes panel DOM without changing panel code. **Only appears when the aionui-panel is installed and enabled**; DSH 0.2.x uses the built-in right sidebar (`dsh-client-ui-sidebar-*`) by default, so the button is absent there — use the first two entries |
 | `window.dshMarkdownReader.open(path)` or the `dsh-markdown-reader:open` CustomEvent | Integration API for other plugins and scripts |
 
 Once open, enter any workspace-relative path in the header and press Enter. Use the
@@ -102,13 +102,14 @@ of silently printing incomplete content. No server-side PDF converter or documen
 
 Desktop windows reserve space above the reader for the title bar, and the toolbar wraps in narrower windows. Regular browsers use the full viewport.
 
-Requires **DSH ≥ 0.1.7-rc.2** (see “Version compatibility” — the `sessions` service shape
-and the batched client delivery both start there).
+Requires **DSH ≥ 0.1.7-rc.2**, verified on **0.2.1-rc.5** (see “Version compatibility” — the
+`sessions` service shape, the batched client delivery, and the `engines.dsh` version check
+all start there).
 
 npm installation (recommended for published versions; requires `pnpm` on `PATH`):
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.4.2
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.5.0
 ```
 
 For desktop, replace `web` with the actual profile name (usually `desktop`), or choose
@@ -190,10 +191,21 @@ service, so it injects `@deepseek-ai/dsh-api-session-controller` (the `sessions`
 ### Version compatibility
 
 - `dsh.engines.dsh = ">=0.1.7-rc.2"` (the `sessions` service and batched delivery start there).
+  DSH 0.2.x checks `engines.dsh` (or the DSH peer ranges when it is absent) against the runtime
+  at profile startup: a plugin that pins exact peer versions is skipped with
+  `skipping profile bundle … is incompatible`. This plugin only declares a `react` peer and a
+  `>=` engines range, so 0.2.1-rc.5 loads it directly.
+- Verified on **DSH 0.2.1-rc.5**: the plugin composes (`--dump-config` without a skip), the host
+  half answers `/md-reader/read` with real content, and the client boot graph contains the
+  plugin with its current bundle.
+- The 0.2.x boot manifest delivers batched scripts in `bootstrap` / `application` phases and
+  carries release information; the plugin needs no awareness — its bundle still self-registers
+  through `__ModuleLoader__.load({id, factory})`.
 - The client accepts both `sessions.list` snapshot shapes:
   - legacy `{ current, byId }` (≤ 0.1.6-rc.x), where `current` names the active session;
-  - current `{ ids, byId, phase, projectionsBySession }` (≥ 0.1.7-rc.2), which has **no
-    `current` field** — the active session is the one with `retainedBy.mainView > 0`.
+  - current `{ ids, byId, phase, projectionsBySession }` (≥ 0.1.7-rc.2, same shape on 0.2.x),
+    which has **no `current` field** — the active session is the one with
+    `retainedBy.mainView > 0` and its row carries `cwd`.
 
   Both are handled by the pure `pickWorkspaceRoot()` helper (covered by
   `test/compat.test.mjs`).

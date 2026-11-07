@@ -64,7 +64,7 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 |---|---|
 | 右下角悬浮按钮 | 打开该项目最近的文件；无记录则打开路径选择器 |
 | `Ctrl/Cmd + Shift + M` | 开关阅读器（同上） |
-| 右侧预览面板工具栏「阅读模式」按钮 | 打开面板中最后点击的 `.md` 文件（监听面板 DOM，不改面板代码） |
+| 右侧预览面板工具栏「阅读模式」按钮 | 打开面板中最后点击的 `.md` 文件（监听面板 DOM，不改面板代码）。**仅当安装了 aionui-panel 并启用时出现**；DSH 0.2.x 默认改用内置右侧栏（`dsh-client-ui-sidebar-*`），该按钮不会出现，此时用前两个入口 |
 | `window.dshMarkdownReader.open(path)` / CustomEvent `dsh-markdown-reader:open` | 供其它插件/脚本集成 |
 
 打开后可在顶部路径框中输入任意工作区相对路径（Enter 打开），点击目录图标回到选择器。
@@ -88,12 +88,12 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 
 桌面端会为窗口标题栏预留顶部区域，工具栏随窗口宽度换行；普通浏览器仍使用完整视口。
 
-要求 **DSH ≥ 0.1.7-rc.2**（见「版本兼容」；`sessions` 服务的形状与批量投递方式都以此为准）。
+要求 **DSH ≥ 0.1.7-rc.2**，并已在 **0.2.1-rc.5** 上验证（见「版本兼容」；`sessions` 服务的形状、批量投递方式与 `engines.dsh` 版本检查都以此为准）。
 
 npm 安装（推荐，适用于已发布版本；要求本机 PATH 有 pnpm）：
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.4.2
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.5.0
 ```
 
 桌面端请将 `web` 换为实际 profile 名（通常为 `desktop`），或从市场选择 npm 安装。
@@ -168,10 +168,17 @@ inject `@deepseek-ai/dsh-api-session-controller`（`sessions` 服务的提供者
 ### 版本兼容
 
 - 声明 `dsh.engines.dsh = ">=0.1.7-rc.2"`（该版本起 `sessions` 服务与批量投递才存在）。
+  DSH 0.2.x 在 profile 启动时会对 `engines.dsh`（以及缺省时的 DSH peer 依赖范围）做版本
+  检查：声明了钉死 peer 版本的插件会被 `skipping profile bundle … is incompatible` 跳过；
+  本插件只声明 `react` peer 依赖，`engines.dsh` 是范围，因此 0.2.1-rc.5 可直接加载。
+- 已在 **DSH 0.2.1-rc.5** 实测：插件合成（`--dump-config` 无跳过）、宿主半边
+  `/md-reader/read` 正常返回正文、客户端 boot 图包含本插件且 bundle 为当前代码。
+- 0.2.x 的 boot 清单按 `bootstrap` / `application` 两个阶段投递批量脚本，并携带 release
+  信息；插件侧无需感知——脚本仍在 `__ModuleLoader__.load({id, factory})` 自注册。
 - 客户端同时兼容两种 `sessions.list` 快照：
   - 旧式 `{ current, byId }`（≤ 0.1.6-rc.x）——`current` 指明当前会话；
-  - 新式 `{ ids, byId, phase, projectionsBySession }`（≥ 0.1.7-rc.2）——**没有
-    `current` 字段**，当前会话由 `retainedBy.mainView > 0` 标记；
+  - 新式 `{ ids, byId, phase, projectionsBySession }`（≥ 0.1.7-rc.2，0.2.x 同形状）——
+    **没有 `current` 字段**，当前会话由 `retainedBy.mainView > 0` 标记，行内自带 `cwd`；
   
   解析逻辑集中在纯函数 `pickWorkspaceRoot()`（`test/compat.test.mjs` 覆盖两种形状）。
 

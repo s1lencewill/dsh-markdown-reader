@@ -76,3 +76,19 @@ test('package metadata carries no retired DSH peer dependencies', () => {
   const manifestText = JSON.stringify(packageJson)
   assert.ok(!manifestText.includes('0.1.0-rc.6'), 'stale 0.1.0-rc.6 peer ranges must be gone')
 })
+
+/** DSH 0.2.1-rc.5 compatibility: the checked version and the docs/installation must agree. */
+test('DSH 0.2.1-rc.5 compatibility is declared and documented', async () => {
+  // The engines range is a lower bound, so it must admit the 0.2.x line.
+  assert.match(packageJson.dsh?.engines?.dsh ?? '', /^>=\d+\.\d+\.\d+-rc\.\d+$/)
+  const [readme, readmeEn] = await Promise.all([
+    readFile(`${root}/README.md`, 'utf8'),
+    readFile(`${root}/README_EN.md`, 'utf8'),
+  ])
+  for (const text of [readme, readmeEn]) {
+    assert.ok(text.includes('0.2.1-rc.5'), 'the verified DSH version must be documented')
+  }
+  // The npm installation example must not drift from the package version.
+  assert.ok(readme.includes(`@${packageJson.version}`), 'README install example must match the package version')
+  assert.ok(readmeEn.includes(`@${packageJson.version}`), 'English README install example must match the package version')
+})
