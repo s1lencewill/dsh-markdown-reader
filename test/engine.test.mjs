@@ -33,6 +33,18 @@ const {
 
 const OPTS = { root: '/work', mdPath: 'docs/a.md' }
 
+test('numbered footnotes link to definitions and keep literal examples intact', () => {
+  const source = ['\uFEFF# Title[^7]', 'Again[^7], missing[^2], `[^7]`, \\[^7].',
+    '[^7]: A **note**.', '', '    Second paragraph.', '', '```', '[^8]: example', '```'].join('\n')
+  const { html, toc } = renderDocument(source, OPTS)
+  assert.equal(toc[0].label, 'Title')
+  assert.equal(toc[0].id, 'title')
+  assert.equal(html.split('<sup><a href="#mr-note.7">7</a></sup>').length - 1, 2)
+  assert.match(html, /id="mr-note\.7"><strong>\[7\]<\/strong> <p>A <strong>note<\/strong>\.<\/p>\n<p>Second paragraph\.<\/p>/)
+  assert.match(html, /missing\[\^2\], <code>\[\^7\]<\/code>, \[\^7\]/)
+  assert.match(html, /<code>\[\^8\]: example<\/code>/)
+})
+
 test('file metadata comparison detects mtime or size changes', () => {
   const current = { mtime: 10, size: 20 }
   assert.equal(fileMetaChanged(current, { mtime: 10, size: 20 }), false)
