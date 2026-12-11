@@ -23,6 +23,7 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 - **文档内跳转**：`#锚点` 原生定位；相对 `.md` 链接直接在阅读器内切换文档
 - **阅读体验**：字号调节（12–24px）、目录折叠、刷新、最近文件（按项目持久化）、
   阅读进度、预计阅读时间、加载/错误状态、Esc 关闭、焦点圈定
+- **继续阅读**：在本机按工作区和文件记住上次读到的章节和章内位置。从“最近打开”重开或刷新文档时可继续阅读。带锚点的链接优先跳到指定位置；原章节已删除时按上次的滚动距离定位。
 - **外部更新同步**：每 4 秒通过轻量元数据接口检查当前文件；编辑器或 agent 改写后
   提示载入新版，也可按项目启用自动重载，并保持当前阅读位置
 - **长文档组件增强**：图片点击放大与下载；代码块复制、折叠和行号；宽表格横向滚动与
@@ -93,7 +94,7 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 npm 安装（推荐，适用于已发布版本；要求本机 PATH 有 pnpm）：
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.5.0
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.0
 ```
 
 桌面端请将 `web` 换为实际 profile 名（通常为 `desktop`），或从市场选择 npm 安装。

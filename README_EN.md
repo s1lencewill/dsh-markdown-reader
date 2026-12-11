@@ -29,6 +29,7 @@ and no changes to DSH source code.
 - **Reading controls**: 12–24 px font sizing, collapsible outline, refresh,
   per-project recent files, reading progress, estimated reading time, loading/error
   states, Escape-to-close, and focus trapping
+- **Resume reading**: remembers the section and offset on this device for each file in each workspace. Reopen a recent file or refresh a document to continue reading. A link to a specific heading takes priority. If the saved heading has disappeared, the reader uses the previous scroll distance.
 - **External-change sync**: checks lightweight file metadata every four seconds,
   prompts when an editor or agent updates the document, and optionally auto-reloads
   while preserving the current reading position
@@ -109,7 +110,7 @@ all start there).
 npm installation (recommended for published versions; requires `pnpm` on `PATH`):
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.5.0
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.0
 ```
 
 For desktop, replace `web` with the actual profile name (usually `desktop`), or choose
