@@ -94,7 +94,7 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 npm 安装（推荐，适用于已发布版本；要求本机 PATH 有 pnpm）：
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.0
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.1
 ```
 
 桌面端请将 `web` 换为实际 profile 名（通常为 `desktop`），或从市场选择 npm 安装。

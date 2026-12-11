@@ -110,7 +110,7 @@ all start there).
 npm installation (recommended for published versions; requires `pnpm` on `PATH`):
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.0
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.1
 ```
 
 For desktop, replace `web` with the actual profile name (usually `desktop`), or choose
