@@ -103,18 +103,19 @@ of silently printing incomplete content. No server-side PDF converter or documen
 
 Desktop windows reserve space above the reader for the title bar, and the toolbar wraps in narrower windows. Regular browsers use the full viewport.
 
-Requires **DSH ≥ 0.1.7-rc.2**, verified on **0.2.1-rc.5** (see “Version compatibility” — the
-`sessions` service shape, the batched client delivery, and the `engines.dsh` version check
-all start there).
+Requires **DSH ≥ 0.1.7-rc.2**. See “Version compatibility” for the checks run on
+**0.2.2-rc.5** and the **0.3.0-rc.1** runtime bundled with the desktop app.
 
 npm installation (recommended for published versions; requires `pnpm` on `PATH`):
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.1
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@latest
 ```
 
-For desktop, replace `web` with the actual profile name (usually `desktop`), or choose
-the npm installation in the market. The package includes the host, client, and all
+This command installs the latest public npm release. On desktop, install or update the
+plugin through the in-app marketplace, then quit and reopen the app. In DSH 0.3.0-rc.1,
+only the desktop app can manage the `desktop` profile.
+The package includes the host, client, and all
 KaTeX / Mermaid assets; installation needs no compilation or Git / SSH download.
 The market associates the npm package using its `repository` field and switches its
 install source once the catalog data is refreshed.
@@ -195,16 +196,19 @@ service, so it injects `@deepseek-ai/dsh-api-session-controller` (the `sessions`
   DSH 0.2.x checks `engines.dsh` (or the DSH peer ranges when it is absent) against the runtime
   at profile startup: a plugin that pins exact peer versions is skipped with
   `skipping profile bundle … is incompatible`. This plugin only declares a `react` peer and a
-  `>=` engines range, so 0.2.1-rc.5 loads it directly.
-- Verified on **DSH 0.2.1-rc.5**: the plugin composes (`--dump-config` without a skip), the host
-  half answers `/md-reader/read` with real content, and the client boot graph contains the
-  plugin with its current bundle.
+  `>=` engines range.
+- Tests used isolated Web profiles on **DSH 0.2.2-rc.5** and the **0.3.0-rc.1** runtime bundled
+  with the desktop app. Both loaded the plugin, read a workspace file through `/md-reader/read`,
+  and rendered KaTeX math and superscript footnotes.
+- **Reader 0.6.2** follows the Windows title bar height and removes the gap in native fullscreen.
+  Browser tests simulate the desktop window markers and check toolbar clicks at widths of
+  640, 1280 and 1920 pixels.
 - The 0.2.x boot manifest delivers batched scripts in `bootstrap` / `application` phases and
   carries release information; the plugin needs no awareness — its bundle still self-registers
   through `__ModuleLoader__.load({id, factory})`.
 - The client accepts both `sessions.list` snapshot shapes:
   - legacy `{ current, byId }` (≤ 0.1.6-rc.x), where `current` names the active session;
-  - current `{ ids, byId, phase, projectionsBySession }` (≥ 0.1.7-rc.2, same shape on 0.2.x),
+  - current `{ ids, byId, phase, projectionsBySession }` (≥ 0.1.7-rc.2),
     which has **no `current` field** — the active session is the one with
     `retainedBy.mainView > 0` and its row carries `cwd`.
 

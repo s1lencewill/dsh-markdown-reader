@@ -89,15 +89,16 @@ DSH Web GUI 的全屏 Markdown 阅读器插件：一个双面（host + client）
 
 桌面端会为窗口标题栏预留顶部区域，工具栏随窗口宽度换行；普通浏览器仍使用完整视口。
 
-要求 **DSH ≥ 0.1.7-rc.2**，并已在 **0.2.1-rc.5** 上验证（见「版本兼容」；`sessions` 服务的形状、批量投递方式与 `engines.dsh` 版本检查都以此为准）。
+要求 **DSH ≥ 0.1.7-rc.2**。已验证 **0.2.2-rc.5** 和桌面端内置的 **0.3.0-rc.1** 宿主，验证范围见「版本兼容」。
 
 npm 安装（推荐，适用于已发布版本；要求本机 PATH 有 pnpm）：
 
 ```sh
-dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@0.6.1
+dsh plugin --profile web add @s1lencewill/dsh-markdown-reader@latest
 ```
 
-桌面端请将 `web` 换为实际 profile 名（通常为 `desktop`），或从市场选择 npm 安装。
+以上命令安装 npm 上最新的公开版本。桌面端请在应用内的插件市场安装或更新，再完全退出并重新打开应用。
+DSH 0.3.0-rc.1 的 `desktop` 配置由桌面应用独占管理，CLI 无法直接修改。
 npm 包已包含宿主端、客户端及 KaTeX / Mermaid 资源，安装时无需编译或 Git / SSH 下载。
 市场会通过包的 `repository` 字段自动关联 npm 包，目录数据更新后显示 npm 安装来源。
 
@@ -171,14 +172,16 @@ inject `@deepseek-ai/dsh-api-session-controller`（`sessions` 服务的提供者
 - 声明 `dsh.engines.dsh = ">=0.1.7-rc.2"`（该版本起 `sessions` 服务与批量投递才存在）。
   DSH 0.2.x 在 profile 启动时会对 `engines.dsh`（以及缺省时的 DSH peer 依赖范围）做版本
   检查：声明了钉死 peer 版本的插件会被 `skipping profile bundle … is incompatible` 跳过；
-  本插件只声明 `react` peer 依赖，`engines.dsh` 是范围，因此 0.2.1-rc.5 可直接加载。
-- 已在 **DSH 0.2.1-rc.5** 实测：插件合成（`--dump-config` 无跳过）、宿主半边
-  `/md-reader/read` 正常返回正文、客户端 boot 图包含本插件且 bundle 为当前代码。
+  本插件只声明 `react` peer 依赖，并通过 `engines.dsh` 指定最低版本。
+- 在 **DSH 0.2.2-rc.5** 和桌面端内置的 **0.3.0-rc.1** 上分别使用独立 Web 配置验证了插件加载、
+  `/md-reader/read` 读取工作区文件、KaTeX 公式和脚注上标渲染。
+- **阅读器 0.6.2** 跟随 Windows 桌面端的标题栏高度，进入原生全屏后移除顶部留白。
+  浏览器测试模拟了桌面端的标题栏和全屏标记，覆盖 640、1280 和 1920 像素三种窗口宽度。
 - 0.2.x 的 boot 清单按 `bootstrap` / `application` 两个阶段投递批量脚本，并携带 release
   信息；插件侧无需感知——脚本仍在 `__ModuleLoader__.load({id, factory})` 自注册。
 - 客户端同时兼容两种 `sessions.list` 快照：
   - 旧式 `{ current, byId }`（≤ 0.1.6-rc.x）——`current` 指明当前会话；
-  - 新式 `{ ids, byId, phase, projectionsBySession }`（≥ 0.1.7-rc.2，0.2.x 同形状）——
+  - 新式 `{ ids, byId, phase, projectionsBySession }`（≥ 0.1.7-rc.2）——
     **没有 `current` 字段**，当前会话由 `retainedBy.mainView > 0` 标记，行内自带 `cwd`；
   
   解析逻辑集中在纯函数 `pickWorkspaceRoot()`（`test/compat.test.mjs` 覆盖两种形状）。

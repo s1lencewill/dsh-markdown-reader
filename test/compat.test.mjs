@@ -37,10 +37,10 @@ test('pickWorkspaceRoot reads the 0.1.7-rc.2 {ids, byId, phase} shape', () => {
     projectionsBySession: {},
     byId: {
       s1: { id: 's1', cwd: 'C:/old', retainedBy: {}, updatedAt: 100 },
-      s2: { id: 's2', cwd: 'G:/hanako/dsh_plu', retainedBy: { mainView: 1 }, updatedAt: 50 },
+      s2: { id: 's2', cwd: 'D:/work/active', retainedBy: { mainView: 1 }, updatedAt: 50 },
     },
   }
-  assert.equal(pickWorkspaceRoot(snapshot), 'G:/hanako/dsh_plu')
+  assert.equal(pickWorkspaceRoot(snapshot), 'D:/work/active')
 })
 
 test('pickWorkspaceRoot never invents a root and tolerates odd input', () => {
@@ -77,18 +77,14 @@ test('package metadata carries no retired DSH peer dependencies', () => {
   assert.ok(!manifestText.includes('0.1.0-rc.6'), 'stale 0.1.0-rc.6 peer ranges must be gone')
 })
 
-/** DSH 0.2.1-rc.5 compatibility: the checked version and the docs/installation must agree. */
-test('DSH 0.2.1-rc.5 compatibility is declared and documented', async () => {
-  // The engines range is a lower bound, so it must admit the 0.2.x line.
-  assert.match(packageJson.dsh?.engines?.dsh ?? '', /^>=\d+\.\d+\.\d+-rc\.\d+$/)
+test('both READMEs document the tested hosts and install the public Web release', async () => {
   const [readme, readmeEn] = await Promise.all([
     readFile(`${root}/README.md`, 'utf8'),
     readFile(`${root}/README_EN.md`, 'utf8'),
   ])
   for (const text of [readme, readmeEn]) {
-    assert.ok(text.includes('0.2.1-rc.5'), 'the verified DSH version must be documented')
+    for (const version of ['0.2.2-rc.5', '0.3.0-rc.1']) assert.ok(text.includes(version))
+    assert.ok(text.includes(`dsh plugin --profile web add ${packageJson.name}@latest`))
+    assert.doesNotMatch(text, /dsh plugin --profile desktop add/)
   }
-  // The npm installation example must not drift from the package version.
-  assert.ok(readme.includes(`@${packageJson.version}`), 'README install example must match the package version')
-  assert.ok(readmeEn.includes(`@${packageJson.version}`), 'English README install example must match the package version')
 })

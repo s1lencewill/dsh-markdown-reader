@@ -16,22 +16,40 @@ try {
     window.clicks = 0
     document.querySelectorAll('.mr-header button').forEach(button => button.addEventListener('click', () => window.clicks++))
   })
+  const top = () => page.locator('.mr-overlay').evaluate(el => el.getBoundingClientRect().top)
+  assert.equal(await top(), 36, 'legacy Electron fallback')
+  // DSH 0.3 sets these on <html> from its Windows preload.
+  await page.evaluate(() => {
+    const root = document.documentElement
+    root.dataset.windowsTitlebar = ''
+    root.style.setProperty('--dsh-windows-titlebar-height', '40px')
+    document.getElementById('native').style.height = 'var(--dsh-windows-titlebar-height)'
+  })
+  assert.equal(await top(), 40, 'respect the DSH Windows titlebar')
   for (const width of [1920, 1280, 640]) {
     await page.setViewportSize({ width, height: 900 })
-    await page.waitForFunction(() => document.querySelector('.mr-overlay').getBoundingClientRect().top === 36)
     const buttons = page.locator('.mr-header button')
     for (let i = 0; i < await buttons.count(); i++) {
       const box = await buttons.nth(i).boundingBox()
-      assert(box.y >= 36 && box.x >= 0 && box.x + box.width <= width, `Toolbar control outside safe viewport at ${width}px`)
+      assert(box.y >= 40 && box.x >= 0 && box.x + box.width <= width, `Toolbar control outside safe viewport at ${width}px`)
       await buttons.nth(i).click({ timeout: 2000 })
     }
   }
   assert.equal(await page.evaluate(() => window.clicks), 24)
+  await page.evaluate(() => { document.documentElement.dataset.fullscreen = 'true' })
+  assert.equal(await top(), 0, 'native fullscreen has no caption even without fullscreenElement')
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '44px')
+    delete document.documentElement.dataset.fullscreen
+  })
+  assert.equal(await top(), 44, 'restore the current titlebar on exit')
+  await page.evaluate(() => document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '42px'))
+  assert.equal(await top(), 42, 'follow live changes to the host CSS variable')
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 Chrome/140', configurable: true })
-    window.dispatchEvent(new Event('resize'))
+    delete document.documentElement.dataset.windowsTitlebar
   })
-  assert.equal(await page.locator('.mr-overlay').evaluate(el => el.getBoundingClientRect().top), 0)
+  assert.equal(await top(), 0)
   await page.evaluate(() => window.disposeInset())
   console.log('PASS: desktop toolbar clickability at 1920/1280/640px; ordinary browser has no titlebar gap.')
 } finally {
