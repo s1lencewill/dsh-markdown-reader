@@ -152,4 +152,45 @@ test('host routes enforce workspace boundaries and safe asset responses', async 
     assert.ok(Number(res.headers['content-length']) > 0)
     assert.equal(res.headers['x-content-type-options'], 'nosniff')
   })
+
+  await t.test('DSH 0.4 reads the current environment directory and ignores stale paths', async (t) => {
+    const previous = ctx.workspaceRegistry
+    t.after(() => { ctx.workspaceRegistry = previous })
+    let active = workspace
+    ctx.workspaceRegistry = {
+      list: () => [
+        { defaultEnvironmentId: 'removed' },
+        { defaultEnvironmentId: 'current' },
+      ],
+      environments: {
+        mainDirectory(id) {
+          if (id !== 'current' || !active) throw new Error('Unknown environment')
+          return active
+        },
+      },
+    }
+    const post = (action, root, path) => request(mdRoute, {
+      method: 'POST',
+      url: '/md-reader/' + action,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ root, path }),
+    })
+    const read = await post('read', workspace, 'docs/readme.md')
+    assert.equal(read.status, 200)
+    assert.equal(JSON.parse(read.body).value.content, '# Hello\n')
+    const stat = await post('stat', join(workspace, 'docs'), 'readme.md')
+    assert.equal(stat.status, 200)
+    assert.equal(JSON.parse(stat.body).value.size, Buffer.byteLength('# Hello\n'))
+    const url = '/md-reader/raw?root=' + encodeURIComponent(workspace) + '&path=docs/image.svg'
+    assert.equal((await request(mdRoute, { method: 'GET', url })).status, 200)
+    assert.equal((await post('read', workspace, '../outside.md')).status, 403)
+    const denied = await post('read', parent, 'outside.md')
+    assert.equal(denied.status, 400)
+    assert.equal(JSON.parse(denied.body).error.code, 'workspace-unknown')
+
+    active = null
+    ctx.workspaceRegistry.list = () => [{ defaultEnvironmentId: 'current', path: workspace }]
+    assert.equal((await post('stat', workspace, 'docs/readme.md')).status, 400)
+    assert.equal((await request(mdRoute, { method: 'GET', url })).status, 400)
+  })
 })

@@ -103,8 +103,7 @@ of silently printing incomplete content. No server-side PDF converter or documen
 
 Desktop windows reserve space above the reader for the title bar, and the toolbar wraps in narrower windows. Regular browsers use the full viewport.
 
-Requires **DSH ≥ 0.1.7-rc.2**. See “Version compatibility” for the checks run on
-**0.2.2-rc.5** and the **0.3.0-rc.1** runtime bundled with the desktop app.
+Requires **DSH ≥ 0.1.7-rc.2**. For **DSH 0.4.0-rc.1**, use **Reader 0.6.3** or later.
 
 npm installation (recommended for published versions; requires `pnpm` on `PATH`):
 
@@ -197,7 +196,11 @@ service, so it injects `@deepseek-ai/dsh-api-session-controller` (the `sessions`
   at profile startup: a plugin that pins exact peer versions is skipped with
   `skipping profile bundle … is incompatible`. This plugin only declares a `react` peer and a
   `>=` engines range.
-- Tests used isolated Web profiles on **DSH 0.2.2-rc.5** and the **0.3.0-rc.1** runtime bundled
+- **Reader 0.6.3** reads the workspace's main directory from its default environment on DSH 0.4.
+  This fixes false “workspace unknown” errors when opening files in registered workspaces.
+  Older hosts continue to use the workspace path. Tests covered file reads, change checks and
+  manual refresh in isolated Web profiles on the **0.4.0-rc.1** desktop runtime and **0.2.2-rc.1**.
+- Earlier tests used isolated Web profiles on **DSH 0.2.2-rc.5** and the **0.3.0-rc.1** runtime bundled
   with the desktop app. Both loaded the plugin, read a workspace file through `/md-reader/read`,
   and rendered KaTeX math and superscript footnotes.
 - **Reader 0.6.2** follows the Windows title bar height and removes the gap in native fullscreen.

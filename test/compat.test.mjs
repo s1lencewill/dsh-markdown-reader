@@ -83,7 +83,7 @@ test('both READMEs document the tested hosts and install the public Web release'
     readFile(`${root}/README_EN.md`, 'utf8'),
   ])
   for (const text of [readme, readmeEn]) {
-    for (const version of ['0.2.2-rc.5', '0.3.0-rc.1']) assert.ok(text.includes(version))
+    for (const version of ['0.2.2-rc.5', '0.3.0-rc.1', '0.4.0-rc.1']) assert.ok(text.includes(version))
     assert.ok(text.includes(`dsh plugin --profile web add ${packageJson.name}@latest`))
     assert.doesNotMatch(text, /dsh plugin --profile desktop add/)
   }
